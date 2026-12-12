@@ -8,10 +8,38 @@ Stack: Vercel Functions (TypeScript), Neon Postgres, Vercel Cron, Expo push.
 1. `npm install`
 2. Push to GitHub and import the repo in Vercel (or run `npx vercel`).
 3. In the Vercel dashboard: **Storage -> Neon (Marketplace)** and connect it to the project. This sets `DATABASE_URL`.
-4. Open the Neon SQL editor and run `schema.sql`.
+4. Apply the schema, either by pasting `schema.sql` into the Neon SQL editor, or by running it locally:
+   ```bash
+   npx vercel link          # once, to connect the folder to the project
+   npx vercel env pull .env # writes DATABASE_URL into .env
+   npm run db:push          # node --env-file=.env scripts/migrate.mjs
+   ```
+   `node scripts/migrate.mjs --dry` prints the statements without touching the database.
+   Every statement uses `IF NOT EXISTS`, so re-running is safe.
 5. Add env vars (see `.env.example`): `API_KEY`, `CRON_SECRET`, `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`.
    Get eBay keys at developer.ebay.com (use the **Production** keyset).
 6. Redeploy.
+
+## Developing without eBay keys
+
+A `mock` source generates realistic listings so the feed, filters and pagination
+can be built before any API approval comes through. It behaves like a real
+adapter: search results carry no description, and `hydrate()` reveals one
+(roughly a third mention acrylic, so exclude-words get a real workout).
+
+```bash
+# a search backed by fake data
+curl -X POST https://YOUR-APP.vercel.app/api/searches \
+  -H "x-api-key: $API_KEY" -H "Content-Type: application/json" \
+  -d '{"name":"Fur coats (mock)","config":{"keywords":["fur coat","faux fur coat"],
+       "maxPrice":80,"currency":"USD","sizes":["S","M"],
+       "excludeWords":["acrylic"],"sources":["mock"]}}'
+
+curl -H "x-api-key: $API_KEY" https://YOUR-APP.vercel.app/api/cron/ingest
+```
+
+Each ingest run adds a fresh batch, so repeat the cron call a few times to build
+up a scrollable feed. Swap `"sources":["mock"]` for `["ebay"]` once your keys arrive.
 
 ## Create your fur coat search
 
@@ -42,11 +70,15 @@ curl -H "x-api-key: $API_KEY" https://YOUR-APP.vercel.app/api/cron/ingest
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/feed?search_id=&cursor=&limit=&since=` | Newest first. `nextCursor` is null at the end. `since` (ISO of a `first_seen`) returns only newer items, for a "N new" pill. |
+| GET | `/api/feed?search_id=&cursor=&limit=&since=` | Newest first. `nextCursor` is null at the end. `since` (ISO of a `first_seen`) returns only newer items. Add `count=1` for just `{ newCount }`. |
 | GET / POST | `/api/searches` | List / create |
 | PUT / DELETE | `/api/searches/:id` | Edit (re-scans, no push on that first pass) / delete |
 | POST | `/api/devices` | Body `{ "token": "ExponentPushToken[...]" }` |
 | GET | `/api/cron/ingest` | Runs one ingest cycle. Accepts the cron bearer secret or `x-api-key`. |
+
+## Mobile app
+
+`mobile/` holds the Expo app that consumes this API. See `mobile/README.md`.
 
 ## How filtering works
 

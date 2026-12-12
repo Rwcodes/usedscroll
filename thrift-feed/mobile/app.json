@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Thrift Feed",
+    "slug": "thrift-feed",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true },
+    "android": { "package": "com.yourname.thriftfeed" },
+    "extra": {
+      "apiUrl": "https://YOUR-APP.vercel.app",
+      "apiKey": "same-value-as-API_KEY-on-vercel"
+    }
+  }
+}

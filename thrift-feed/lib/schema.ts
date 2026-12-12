@@ -8,7 +8,7 @@ export const ConfigSchema = z.object({
   department: z.enum(['womens', 'mens']).optional(),
   sizes: z.array(z.string().min(1)).optional(),
   excludeWords: z.array(z.string().min(1)).optional(),
-  sources: z.array(z.enum(['ebay', 'grailed', 'vinted', 'depop'])).min(1),
+  sources: z.array(z.enum(['ebay', 'grailed', 'vinted', 'depop', 'mock'])).min(1),
   strictSizes: z.boolean().optional(),
 });
 

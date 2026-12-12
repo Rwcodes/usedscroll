@@ -1,4 +1,4 @@
-export type Source = 'ebay' | 'grailed' | 'vinted' | 'depop';
+export type Source = 'ebay' | 'grailed' | 'vinted' | 'depop' | 'mock';
 
 export interface Listing {
   id: string;                 // "<source>:<externalId>"
