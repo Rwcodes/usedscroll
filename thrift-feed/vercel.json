@@ -1,0 +1,4 @@
+{
+  "crons": [{ "path": "/api/cron/ingest", "schedule": "*/15 * * * *" }],
+  "functions": { "api/cron/ingest.ts": { "maxDuration": 60 } }
+}
